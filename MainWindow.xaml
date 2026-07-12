@@ -70,6 +70,31 @@
             <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
             <Setter Property="FontWeight" Value="Bold"/>
         </Style>
+        <Style x:Key="StationToggle" TargetType="ToggleButton">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border Background="{TemplateBinding Background}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Opacity" Value="0.88"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Opacity" Value="0.72"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <Style TargetType="CheckBox">
             <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
             <Setter Property="FontSize" Value="14"/>
@@ -146,7 +171,7 @@
                                 <TextBlock Text="{Binding SelectedStopCount, StringFormat={}{0} 已选}" Foreground="{StaticResource AccentBrush}" FontSize="12"/>
                             </Border>
                         </DockPanel>
-                        <TextBlock Text="勾选这趟任务需要到达的空间站" Style="{StaticResource MutedText}" Margin="0,6,0,0"/>
+                        <TextBlock Text="点击整张卡片选择或取消途经站" Style="{StaticResource MutedText}" Margin="0,6,0,0"/>
                     </StackPanel>
                     <TextBox Grid.Row="1" x:Name="SearchBox" Margin="18,0,18,10" TextChanged="SearchBox_TextChanged" ToolTip="按名称或位置搜索"/>
                     <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="18,0,18,10">
@@ -166,23 +191,34 @@
                         </ListBox.ItemContainerStyle>
                         <ListBox.ItemTemplate>
                             <DataTemplate>
-                                <Border Background="{StaticResource Panel2Brush}" CornerRadius="8" Padding="10,9" BorderBrush="{StaticResource LineBrush}" BorderThickness="1">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="24"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}"/>
-                                        <StackPanel Grid.Column="1">
-                                            <TextBlock Text="{Binding Name}" Foreground="{StaticResource TextBrush}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                                            <TextBlock Text="{Binding Location}" Style="{StaticResource MutedText}" Margin="0,3,0,0"/>
-                                        </StackPanel>
-                                        <Border Grid.Column="2" Background="#0C1218" CornerRadius="8" Padding="6,3" VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding Tag}" Foreground="{StaticResource MutedBrush}" FontSize="10"/>
-                                        </Border>
-                                    </Grid>
-                                </Border>
+                                <ToggleButton IsChecked="{Binding IsSelected, Mode=TwoWay}" Style="{StaticResource StationToggle}" ToolTip="点击选择或取消">
+                                    <Border x:Name="StationCard" Background="{StaticResource Panel2Brush}" CornerRadius="8" Padding="12,10" BorderBrush="{StaticResource LineBrush}" BorderThickness="1">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <TextBlock x:Name="StationName" Text="{Binding Name}" Foreground="{StaticResource TextBrush}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock x:Name="StationLocation" Text="{Binding Location}" Foreground="{StaticResource MutedBrush}" FontSize="12" Margin="0,3,0,0"/>
+                                            </StackPanel>
+                                            <Border x:Name="StationTagBadge" Grid.Column="1" Background="#0C1218" CornerRadius="8" Padding="6,3" VerticalAlignment="Center" Margin="10,0,0,0">
+                                                <TextBlock x:Name="StationTag" Text="{Binding Tag}" Foreground="{StaticResource MutedBrush}" FontSize="10"/>
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                </ToggleButton>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                        <Setter TargetName="StationCard" Property="Background" Value="#164A47"/>
+                                        <Setter TargetName="StationCard" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                        <Setter TargetName="StationCard" Property="BorderThickness" Value="2"/>
+                                        <Setter TargetName="StationName" Property="Foreground" Value="#FFFFFF"/>
+                                        <Setter TargetName="StationLocation" Property="Foreground" Value="#BDF6EF"/>
+                                        <Setter TargetName="StationTagBadge" Property="Background" Value="#0B2F2D"/>
+                                        <Setter TargetName="StationTag" Property="Foreground" Value="{StaticResource AccentBrush}"/>
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
