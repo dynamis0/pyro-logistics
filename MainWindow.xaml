@@ -224,7 +224,7 @@
                         </ListBox.ItemTemplate>
                     </ListBox>
                     <Border Grid.Row="4" Background="#0D151C" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0" Padding="16,12" CornerRadius="0,0,12,12">
-                        <TextBlock Text="含 13 个常用站与 4 个特殊/小行星站" Style="{StaticResource MutedText}" TextWrapping="Wrap"/>
+                        <TextBlock Text="含 13 个常用站与 3 个特殊站" Style="{StaticResource MutedText}" TextWrapping="Wrap"/>
                     </Border>
                 </Grid>
             </Border>

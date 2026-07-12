@@ -98,23 +98,22 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
     private void LoadStations()
     {
-        AddStation("Checkmate Station", "PYR2 L4 · Monox 拉格朗日点", "常用", true);
-        AddStation("Orbituary", "Bloom 轨道", "常用", true);
-        AddStation("Patch City", "PYR3 L3 · Bloom 拉格朗日点", "常用", true);
-        AddStation("Starlight Service Station", "PYR3 L1 · Bloom 拉格朗日点", "常用", true);
-        AddStation("Gaslight", "PYR5 L2", "常用", true);
-        AddStation("Rod's Fuel 'N Supplies", "PYR5 L4", "常用", true);
-        AddStation("Rat's Nest", "PYR5 L5", "常用", true);
-        AddStation("Endgame", "PYR6 L3 · Terminus 拉格朗日点", "常用", true);
-        AddStation("Dudley & Daughters", "PYR6 L4", "常用", true);
-        AddStation("Megumi Refueling", "PYR6 L5", "常用", true);
-        AddStation("Ruin Station", "Terminus 轨道", "主站", true);
-        AddStation("Stanton Gateway", "Pyro ↔ Stanton 跳跃点", "门户", true);
-        AddStation("Nyx Gateway", "Pyro ↔ Nyx 跳跃点", "门户", true);
-        AddStation("PYAM-SUPVISR-3-4", "Bloom L4 · 小行星基地", "特殊", false);
-        AddStation("PYAM-SUPVISR-3-5", "Bloom L5 · 小行星基地", "特殊", false);
-        AddStation("PYAM-EXHANG-0-1", "派罗恒星西南 · Executive Hangar", "特殊", false);
-        AddStation("RAB-Alpha", "派罗恒星轨道 · 小行星基地", "特殊", false);
+        AddStation("Checkmate Station", "死局空间站", "常用", true);
+        AddStation("Orbituary", "轨道讣闻站", "常用", true);
+        AddStation("Patch City", "补丁城空间站", "常用", true);
+        AddStation("Starlight Service Station", "星光服务站", "常用", true);
+        AddStation("Gaslight", "煤气灯空间站", "常用", true);
+        AddStation("Rod's Fuel 'N Supplies", "路德补给站", "常用", true);
+        AddStation("Rat's Nest", "鼠巢空间站", "常用", true);
+        AddStation("Endgame", "终局空间站", "常用", true);
+        AddStation("Dudley & Daughters", "达德利父女空间站", "常用", true);
+        AddStation("Megumi Refueling", "恩惠加油站", "常用", true);
+        AddStation("Ruin Station", "废墟空间站", "主站", true);
+        AddStation("Stanton Gateway", "斯坦顿门户空间站", "门户", true);
+        AddStation("Nyx Gateway", "尼克斯门户空间站", "门户", true);
+        AddStation("PYAM-SUPVISR-3-4", "焰联 监管控制站 3-4", "特殊", false);
+        AddStation("PYAM-SUPVISR-3-5", "焰联 监管控制站 3-5", "特殊", false);
+        AddStation("PYAM-EXHANG-0-1", "焰联 行政机库 0-1", "特殊", false);
     }
 
     private void AddStation(string name, string location, string tag, bool common)
@@ -141,7 +140,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         AddDistance("Checkmate Station", "PYAM-SUPVISR-3-4", 27);
         AddDistance("Checkmate Station", "PYAM-SUPVISR-3-5", 14);
         AddDistance("Checkmate Station", "PYAM-EXHANG-0-1", 11);
-        AddDistance("Checkmate Station", "RAB-Alpha", 11);
 
         AddDistance("Orbituary", "Patch City", 35);
         AddDistance("Orbituary", "Gaslight", 56);
@@ -157,7 +155,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         AddDistance("Orbituary", "PYAM-SUPVISR-3-4", 18);
         AddDistance("Orbituary", "PYAM-SUPVISR-3-5", 29);
         AddDistance("Orbituary", "PYAM-EXHANG-0-1", 18);
-        AddDistance("Orbituary", "RAB-Alpha", 18);
 
         AddDistance("Patch City", "Gaslight", 41);
         AddDistance("Patch City", "Rat's Nest", 57);
@@ -172,7 +169,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         AddDistance("Patch City", "PYAM-SUPVISR-3-4", 29);
         AddDistance("Patch City", "PYAM-SUPVISR-3-5", 23);
         AddDistance("Patch City", "PYAM-EXHANG-0-1", 18);
-        AddDistance("Patch City", "RAB-Alpha", 18);
 
         AddDistance("Gaslight", "Rat's Nest", 55);
         AddDistance("Gaslight", "Endgame", 57);
@@ -186,7 +182,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         AddDistance("Gaslight", "PYAM-SUPVISR-3-4", 38);
         AddDistance("Gaslight", "PYAM-SUPVISR-3-5", 62);
         AddDistance("Gaslight", "PYAM-EXHANG-0-1", 47);
-        AddDistance("Gaslight", "RAB-Alpha", 47);
 
         AddDistance("Rat's Nest", "Endgame", 101);
         AddDistance("Rat's Nest", "Megumi Refueling", 99);
@@ -199,7 +194,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         AddDistance("Rat's Nest", "PYAM-SUPVISR-3-4", 28);
         AddDistance("Rat's Nest", "PYAM-SUPVISR-3-5", 58);
         AddDistance("Rat's Nest", "PYAM-EXHANG-0-1", 43);
-        AddDistance("Rat's Nest", "RAB-Alpha", 43);
 
         AddDistance("Endgame", "Megumi Refueling", 108);
         AddDistance("Endgame", "Starlight Service Station", 84);
@@ -211,7 +205,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         AddDistance("Endgame", "PYAM-SUPVISR-3-4", 75);
         AddDistance("Endgame", "PYAM-SUPVISR-3-5", 69);
         AddDistance("Endgame", "PYAM-EXHANG-0-1", 68);
-        AddDistance("Endgame", "RAB-Alpha", 68);
 
         AddDistance("Megumi Refueling", "Starlight Service Station", 70);
         AddDistance("Megumi Refueling", "Rod's Fuel 'N Supplies", 74);
@@ -222,7 +215,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         AddDistance("Megumi Refueling", "PYAM-SUPVISR-3-4", 84);
         AddDistance("Megumi Refueling", "PYAM-SUPVISR-3-5", 52);
         AddDistance("Megumi Refueling", "PYAM-EXHANG-0-1", 68);
-        AddDistance("Megumi Refueling", "RAB-Alpha", 68);
 
         AddDistance("Starlight Service Station", "Rod's Fuel 'N Supplies", 59);
         AddDistance("Starlight Service Station", "Dudley & Daughters", 59);
@@ -232,7 +224,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         AddDistance("Starlight Service Station", "PYAM-SUPVISR-3-4", 17);
         AddDistance("Starlight Service Station", "PYAM-SUPVISR-3-5", 28);
         AddDistance("Starlight Service Station", "PYAM-EXHANG-0-1", 16);
-        AddDistance("Starlight Service Station", "RAB-Alpha", 16);
 
         AddDistance("Rod's Fuel 'N Supplies", "Dudley & Daughters", 105);
         AddDistance("Rod's Fuel 'N Supplies", "Ruin Station", 108);
@@ -241,7 +232,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         AddDistance("Rod's Fuel 'N Supplies", "PYAM-SUPVISR-3-4", 56);
         AddDistance("Rod's Fuel 'N Supplies", "PYAM-SUPVISR-3-5", 37);
         AddDistance("Rod's Fuel 'N Supplies", "PYAM-EXHANG-0-1", 43);
-        AddDistance("Rod's Fuel 'N Supplies", "RAB-Alpha", 43);
 
         AddDistance("Dudley & Daughters", "Ruin Station", 78);
         AddDistance("Dudley & Daughters", "Stanton Gateway", 119);
@@ -249,32 +239,25 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         AddDistance("Dudley & Daughters", "PYAM-SUPVISR-3-4", 51);
         AddDistance("Dudley & Daughters", "PYAM-SUPVISR-3-5", 85);
         AddDistance("Dudley & Daughters", "PYAM-EXHANG-0-1", 68);
-        AddDistance("Dudley & Daughters", "RAB-Alpha", 68);
 
         AddDistance("Ruin Station", "Stanton Gateway", 83);
         AddDistance("Ruin Station", "Nyx Gateway", 86);
         AddDistance("Ruin Station", "PYAM-SUPVISR-3-4", 68);
         AddDistance("Ruin Station", "PYAM-SUPVISR-3-5", 71);
         AddDistance("Ruin Station", "PYAM-EXHANG-0-1", 68);
-        AddDistance("Ruin Station", "RAB-Alpha", 68);
 
         AddDistance("Stanton Gateway", "Nyx Gateway", 103);
         AddDistance("Stanton Gateway", "PYAM-SUPVISR-3-4", 70);
         AddDistance("Stanton Gateway", "PYAM-SUPVISR-3-5", 35);
         AddDistance("Stanton Gateway", "PYAM-EXHANG-0-1", 53);
-        AddDistance("Stanton Gateway", "RAB-Alpha", 53);
 
         AddDistance("Nyx Gateway", "PYAM-SUPVISR-3-4", 33);
         AddDistance("Nyx Gateway", "PYAM-SUPVISR-3-5", 68);
         AddDistance("Nyx Gateway", "PYAM-EXHANG-0-1", 50);
-        AddDistance("Nyx Gateway", "RAB-Alpha", 50);
 
         AddDistance("PYAM-SUPVISR-3-4", "PYAM-SUPVISR-3-5", 35);
         AddDistance("PYAM-SUPVISR-3-4", "PYAM-EXHANG-0-1", 18);
-        AddDistance("PYAM-SUPVISR-3-4", "RAB-Alpha", 18);
         AddDistance("PYAM-SUPVISR-3-5", "PYAM-EXHANG-0-1", 18);
-        AddDistance("PYAM-SUPVISR-3-5", "RAB-Alpha", 18);
-        AddDistance("PYAM-EXHANG-0-1", "RAB-Alpha", 4);
     }
 
     private void AddDistance(string a, string b, double distance)
