@@ -1,0 +1,363 @@
+<Window x:Class="PyroLogistics.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="派罗物流路线规划器"
+        Width="1440" Height="900" MinWidth="1120" MinHeight="720"
+        WindowStartupLocation="CenterScreen"
+        Background="#090D12" Foreground="#EDF4F7"
+        FontFamily="Segoe UI, Microsoft YaHei UI"
+        UseLayoutRounding="True">
+    <Window.Resources>
+        <SolidColorBrush x:Key="BgBrush" Color="#090D12"/>
+        <SolidColorBrush x:Key="PanelBrush" Color="#111820"/>
+        <SolidColorBrush x:Key="Panel2Brush" Color="#151F29"/>
+        <SolidColorBrush x:Key="LineBrush" Color="#25323D"/>
+        <SolidColorBrush x:Key="TextBrush" Color="#EDF4F7"/>
+        <SolidColorBrush x:Key="MutedBrush" Color="#8FA2AE"/>
+        <SolidColorBrush x:Key="AccentBrush" Color="#20D7C7"/>
+        <SolidColorBrush x:Key="AccentDarkBrush" Color="#123B3B"/>
+        <SolidColorBrush x:Key="WarningBrush" Color="#F0B45B"/>
+        <SolidColorBrush x:Key="DangerBrush" Color="#FF6B72"/>
+
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+        </Style>
+        <Style x:Key="MutedText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource PanelBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource LineBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="18"/>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="#0C1218"/>
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+            <Setter Property="CaretBrush" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource LineBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="FontSize" Value="14"/>
+        </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="Background" Value="#0C1218"/>
+            <Setter Property="Foreground" Value="#101820"/>
+            <Setter Property="BorderBrush" Value="{StaticResource LineBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="MinHeight" Value="40"/>
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource Panel2Brush}"/>
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource LineBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style x:Key="AccentButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="#071313"/>
+            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+        </Style>
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style TargetType="ScrollBar">
+            <Setter Property="Background" Value="#0C1218"/>
+            <Setter Property="Foreground" Value="{StaticResource LineBrush}"/>
+        </Style>
+        <Style TargetType="ProgressBar">
+            <Setter Property="Height" Value="8"/>
+            <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="Background" Value="#0C1218"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Background="{StaticResource BgBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="78"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Background="#0C1218">
+            <Grid Margin="24,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="42" Height="42" CornerRadius="10" Background="{StaticResource AccentDarkBrush}" BorderBrush="{StaticResource AccentBrush}" BorderThickness="1">
+                        <TextBlock Text="PY" Foreground="{StaticResource AccentBrush}" FontWeight="Bold" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Margin="13,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="派罗物流路线规划器" FontSize="20" FontWeight="SemiBold"/>
+                        <TextBlock Text="红枫物流 · 多任务路线工作台" Style="{StaticResource MutedText}" Margin="0,3,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Background="#19241F" CornerRadius="12" Padding="10,5" Margin="0,0,10,0">
+                        <TextBlock Text="● 4.8 LIVE 数据" Foreground="#7DE1A6" FontSize="12"/>
+                    </Border>
+                    <Border Background="{StaticResource Panel2Brush}" CornerRadius="12" Padding="10,5">
+                        <TextBlock Text="派罗星系" Foreground="{StaticResource MutedBrush}" FontSize="12"/>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1" Margin="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="340"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="330"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Station picker -->
+            <Border Grid.Column="0" Style="{StaticResource Card}" Padding="0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <StackPanel Margin="18,18,18,12">
+                        <DockPanel LastChildFill="False">
+                            <TextBlock Text="选择途经站" Style="{StaticResource SectionTitle}"/>
+                            <Border DockPanel.Dock="Right" Background="{StaticResource AccentDarkBrush}" CornerRadius="10" Padding="8,3">
+                                <TextBlock Text="{Binding SelectedStopCount, StringFormat={}{0} 已选}" Foreground="{StaticResource AccentBrush}" FontSize="12"/>
+                            </Border>
+                        </DockPanel>
+                        <TextBlock Text="勾选这趟任务需要到达的空间站" Style="{StaticResource MutedText}" Margin="0,6,0,0"/>
+                    </StackPanel>
+                    <TextBox Grid.Row="1" x:Name="SearchBox" Margin="18,0,18,10" TextChanged="SearchBox_TextChanged" ToolTip="按名称或位置搜索"/>
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="18,0,18,10">
+                        <Button Content="全选" Click="SelectAll_Click" Margin="0,0,8,0"/>
+                        <Button Content="仅常用站" Click="SelectCommon_Click" Margin="0,0,8,0"/>
+                        <Button Content="清空" Click="ClearSelection_Click"/>
+                    </StackPanel>
+                    <ListBox Grid.Row="3" ItemsSource="{Binding StationView}" Background="Transparent" BorderThickness="0" Padding="10,0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                <Setter Property="Background" Value="Transparent"/>
+                                <Setter Property="Padding" Value="0"/>
+                                <Setter Property="Margin" Value="0,2"/>
+                                <Setter Property="Focusable" Value="False"/>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{StaticResource Panel2Brush}" CornerRadius="8" Padding="10,9" BorderBrush="{StaticResource LineBrush}" BorderThickness="1">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="24"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}"/>
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="{Binding Name}" Foreground="{StaticResource TextBrush}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding Location}" Style="{StaticResource MutedText}" Margin="0,3,0,0"/>
+                                        </StackPanel>
+                                        <Border Grid.Column="2" Background="#0C1218" CornerRadius="8" Padding="6,3" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Tag}" Foreground="{StaticResource MutedBrush}" FontSize="10"/>
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <Border Grid.Row="4" Background="#0D151C" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0" Padding="16,12" CornerRadius="0,0,12,12">
+                        <TextBlock Text="含 13 个常用站与 4 个特殊/小行星站" Style="{StaticResource MutedText}" TextWrapping="Wrap"/>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- Route workspace -->
+            <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="起点与终点" Style="{StaticResource SectionTitle}"/>
+                            <TextBlock Text="起终点会自动从途经站中去重；两者相同即规划闭环" Style="{StaticResource MutedText}" Margin="0,5,0,14"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="42"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="起始点" Style="{StaticResource MutedText}" Margin="0,0,0,6"/>
+                                    <ComboBox ItemsSource="{Binding Stations}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedStart, Mode=TwoWay}"/>
+                                </StackPanel>
+                                <TextBlock Grid.Column="1" Text="→" Foreground="{StaticResource AccentBrush}" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,8"/>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="终点" Style="{StaticResource MutedText}" Margin="0,0,0,6"/>
+                                    <ComboBox ItemsSource="{Binding Stations}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedEnd, Mode=TwoWay}"/>
+                                </StackPanel>
+                            </Grid>
+                            <Grid Margin="0,16,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Button Content="规划最短路线" Style="{StaticResource AccentButton}" Click="PlanRoute_Click" Height="44"/>
+                                <Button Grid.Column="1" Content="交换起终点" Click="SwapEndpoints_Click" Margin="10,0,0,0"/>
+                                <Button Grid.Column="2" Content="复制路线" Click="CopyRoute_Click" Margin="10,0,0,0"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Grid Margin="0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource Card}" Padding="15">
+                            <StackPanel>
+                                <TextBlock Text="总距离" Style="{StaticResource MutedText}"/>
+                                <TextBlock Text="{Binding TotalDistanceText}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" Margin="0,5,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="2" Style="{StaticResource Card}" Padding="15">
+                            <StackPanel>
+                                <TextBlock Text="航段" Style="{StaticResource MutedText}"/>
+                                <TextBlock Text="{Binding RouteLegCount}" FontSize="24" FontWeight="Bold" Margin="0,5,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="4" Style="{StaticResource Card}" Padding="15">
+                            <StackPanel>
+                                <TextBlock Text="途经任务站" Style="{StaticResource MutedText}"/>
+                                <TextBlock Text="{Binding SelectedStopCount}" FontSize="24" FontWeight="Bold" Margin="0,5,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <Border Style="{StaticResource Card}" MinHeight="330">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,12">
+                                <TextBlock Text="推荐路线" Style="{StaticResource SectionTitle}"/>
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding RouteStatus}" Foreground="{StaticResource MutedBrush}" FontSize="12" VerticalAlignment="Center"/>
+                            </DockPanel>
+                            <Border Background="#0D151C" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,12">
+                                <TextBlock Text="{Binding RouteSummary}" TextWrapping="Wrap" Foreground="{StaticResource AccentBrush}" FontWeight="SemiBold"/>
+                            </Border>
+                            <ItemsControl ItemsSource="{Binding RouteLegs}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,0,0,9">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="34"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Border Width="28" Height="28" CornerRadius="14" Background="{StaticResource AccentDarkBrush}" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Number}" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Bold" FontSize="12"/>
+                                            </Border>
+                                            <StackPanel Grid.Column="1" Margin="4,0,12,0">
+                                                <TextBlock Text="{Binding RouteText, Mode=OneWay}" FontWeight="SemiBold"/>
+                                                <TextBlock Text="量子航行规划距离" Style="{StaticResource MutedText}" Margin="0,3,0,0"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" HorizontalAlignment="Right">
+                                                <TextBlock Text="{Binding DistanceText}" FontWeight="Bold" HorizontalAlignment="Right"/>
+                                                <TextBlock Text="{Binding KmText}" Style="{StaticResource MutedText}" HorizontalAlignment="Right" Margin="0,3,0,0"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Text="距离为基于 4.8 LIVE 轨道/站点数据的近似值；游戏内星图与服务器状态可能造成差异。" Foreground="{StaticResource WarningBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Cargo calculator -->
+            <Border Grid.Column="4" Style="{StaticResource Card}" Padding="0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <StackPanel Margin="18,18,18,14">
+                        <TextBlock Text="总货物量计算器" Style="{StaticResource SectionTitle}"/>
+                        <TextBlock Text="把多个任务的货量加在一起" Style="{StaticResource MutedText}" Margin="0,5,0,0"/>
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Margin="18,0,18,14">
+                        <TextBlock Text="飞船可用货舱（SCU）" Style="{StaticResource MutedText}" Margin="0,0,0,6"/>
+                        <TextBox Text="{Binding CapacityText, UpdateSourceTrigger=PropertyChanged}"/>
+                    </StackPanel>
+                    <Grid Grid.Row="2" Margin="18,0,18,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="82"/>
+                            <ColumnDefinition Width="30"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="任务 / 货物" Style="{StaticResource MutedText}"/>
+                        <TextBlock Grid.Column="1" Text="SCU" Style="{StaticResource MutedText}" HorizontalAlignment="Center"/>
+                    </Grid>
+                    <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding CargoItems}" Margin="18,0,18,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="8"/>
+                                            <ColumnDefinition Width="82"/>
+                                            <ColumnDefinition Width="6"/>
+                                            <ColumnDefinition Width="30"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Padding="8,7"/>
+                                        <TextBox Grid.Column="2" Text="{Binding QuantityText, UpdateSourceTrigger=PropertyChanged}" Padding="8,7" HorizontalContentAlignment="Right"/>
+                                        <Button Grid.Column="4" Content="×" Padding="0" Foreground="{StaticResource DangerBrush}" Click="RemoveCargo_Click" ToolTip="删除"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                    <Border Grid.Row="4" Background="#0D151C" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0" Padding="18" CornerRadius="0,0,12,12">
+                        <StackPanel>
+                            <Button Content="＋ 添加任务货物" Click="AddCargo_Click" Margin="0,0,0,16"/>
+                            <Grid Margin="0,0,0,6">
+                                <TextBlock Text="货物合计" Style="{StaticResource MutedText}"/>
+                                <TextBlock Text="{Binding CargoTotalText}" HorizontalAlignment="Right" FontSize="20" FontWeight="Bold" Foreground="{StaticResource AccentBrush}"/>
+                            </Grid>
+                            <ProgressBar Maximum="{Binding CargoCapacity, Mode=OneWay}" Value="{Binding CargoTotal, Mode=OneWay}" Margin="0,5,0,10"/>
+                            <Grid>
+                                <TextBlock Text="{Binding CargoUsageText}" Style="{StaticResource MutedText}"/>
+                                <TextBlock Text="{Binding CargoRemainingText}" HorizontalAlignment="Right" Foreground="{Binding CargoRemainingBrush}" FontWeight="SemiBold"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

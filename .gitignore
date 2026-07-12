@@ -1,0 +1,17 @@
+# .NET build output
+bin/
+obj/
+
+# IDE and user settings
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Local diagnostics
+*.log
+*-check.png
+
+# Keep only the distributable executable in dist
+dist/*
+!dist/PyroLogistics.exe

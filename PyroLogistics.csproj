@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>PyroLogistics</AssemblyName>
+    <RootNamespace>PyroLogistics</RootNamespace>
+    <Version>1.0.0</Version>
+    <Authors>Pyro Logistics</Authors>
+    <Product>派罗物流路线规划器</Product>
+  </PropertyGroup>
+</Project>
