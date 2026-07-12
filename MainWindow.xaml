@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="派罗物流路线规划器"
         Width="1440" Height="900" MinWidth="1120" MinHeight="720"
+        Icon="Assets/pyro-logistics.ico"
         WindowStartupLocation="CenterScreen"
         Background="#090D12" Foreground="#EDF4F7"
         FontFamily="Segoe UI, Microsoft YaHei UI"
