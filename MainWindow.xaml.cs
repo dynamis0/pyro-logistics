@@ -148,7 +148,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         AddDistance("Orbituary", "Megumi Refueling", 71);
         AddDistance("Orbituary", "Starlight Service Station", 2);
         AddDistance("Orbituary", "Rod's Fuel 'N Supplies", 61);
-        AddDistance("Orbituary", "Dudley & Daughters", 59);
+        AddDistance("Orbituary", "Dudley & Daughters", 58);
         AddDistance("Orbituary", "Ruin Station", 52);
         AddDistance("Orbituary", "Stanton Gateway", 60);
         AddDistance("Orbituary", "Nyx Gateway", 48);
@@ -176,7 +176,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         AddDistance("Gaslight", "Starlight Service Station", 55);
         AddDistance("Gaslight", "Rod's Fuel 'N Supplies", 58);
         AddDistance("Gaslight", "Dudley & Daughters", 61);
-        AddDistance("Gaslight", "Ruin Station", 56);
+        // Calibrated against the Alpha 4.8.3 in-game starmap.
+        AddDistance("Gaslight", "Ruin Station", 105.09);
         AddDistance("Gaslight", "Stanton Gateway", 96);
         AddDistance("Gaslight", "Nyx Gateway", 33);
         AddDistance("Gaslight", "PYAM-SUPVISR-3-4", 38);
@@ -298,7 +299,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             RouteLegs.Add(new RouteLeg(i + 1, route[i], route[i + 1], distance));
         }
 
-        TotalDistanceText = RouteLegs.Count == 0 ? "0 Gm" : $"{total:0.#} Gm";
+        TotalDistanceText = RouteLegs.Count == 0 ? "0 Gm" : $"{total:0.##} Gm";
         RouteStatus = $"已优化 · {DateTime.Now:HH:mm}";
         RouteSummary = string.Join("  →  ", route);
         OnPropertyChanged(nameof(RouteLegCount));
@@ -553,7 +554,7 @@ public sealed class RouteLeg
     public string To { get; }
     public double Distance { get; }
     public string RouteText => $"{From}  →  {To}";
-    public string DistanceText => $"{Distance:0.#} Gm";
+    public string DistanceText => $"{Distance:0.##} Gm";
     public string KmText => $"约 {Distance * 100:0.#} 万公里";
 
     public RouteLeg(int number, string from, string to, double distance)

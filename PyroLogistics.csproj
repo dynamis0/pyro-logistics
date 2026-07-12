@@ -8,7 +8,7 @@
     <AssemblyName>PyroLogistics</AssemblyName>
     <RootNamespace>PyroLogistics</RootNamespace>
     <ApplicationIcon>Assets\pyro-logistics.ico</ApplicationIcon>
-    <Version>1.0.3</Version>
+    <Version>1.0.4</Version>
     <Authors>Pyro Logistics</Authors>
     <Product>派罗物流路线规划器</Product>
   </PropertyGroup>

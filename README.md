@@ -22,4 +22,6 @@ dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile
 
 ## 数据说明
 
-站点口径参考 Star Citizen Wiki 的 Pyro system 空间站清单。距离以 4.8 LIVE 的 UEX 轨道距离为主；站点缺少直接距离时使用所属天体或拉格朗日点距离。由于天体运动和游戏更新，界面中的距离用于路线比较与规划，不应视为实时精确读数。
+站点口径参考 Star Citizen Wiki 的 Pyro system 空间站清单。13 个主要空间站之间的 78 条组合已使用 UEX `terminals_distances` 站点距离逐条核对；废墟空间站到煤气灯空间站采用 4.8.3 LIVE 游戏星图实测的 105.09 Gm。
+
+3 个焰联特殊设施没有可用的站点距离记录：`PYAM-SUPVISR-3-4` 与 `PYAM-SUPVISR-3-5` 分别使用 Bloom L4/L5 的轨道距离，`PYAM-EXHANG-0-1` 使用其靠近 Pyro 恒星的位置估算。由于游戏更新和星图状态可能变化，特殊设施距离用于路线比较，不应视为实时精确读数。
