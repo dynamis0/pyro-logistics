@@ -22,6 +22,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
     public ObservableCollection<StationItem> Stations { get; } = new();
     public ObservableCollection<RouteLeg> RouteLegs { get; } = new();
+    public ObservableCollection<RouteStationStep> RouteStops { get; } = new();
     public ObservableCollection<CargoItem> CargoItems { get; } = new();
     public ICollectionView StationView { get; private set; } = null!;
 
@@ -290,13 +291,22 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
         var route = OptimizeRoute(start, end, stops);
         RouteLegs.Clear();
+        RouteStops.Clear();
         double total = 0;
 
-        for (var i = 0; i < route.Count - 1; i++)
+        for (var i = 0; i < route.Count; i++)
         {
-            var distance = GetDistance(route[i], route[i + 1]);
-            total += distance;
-            RouteLegs.Add(new RouteLeg(i + 1, route[i], route[i + 1], distance));
+            double? distanceToNext = null;
+            if (i < route.Count - 1)
+            {
+                distanceToNext = GetDistance(route[i], route[i + 1]);
+                total += distanceToNext.Value;
+                RouteLegs.Add(new RouteLeg(i + 1, route[i], route[i + 1], distanceToNext.Value));
+            }
+
+            var station = Stations.First(s => s.Name == route[i]);
+            var role = route.Count == 1 ? "起终点" : i == 0 ? "起点" : i == route.Count - 1 ? "终点" : "途经";
+            RouteStops.Add(new RouteStationStep(i + 1, station.Name, station.Location, role, distanceToNext));
         }
 
         TotalDistanceText = RouteLegs.Count == 0 ? "0 Gm" : $"{total:0.##} Gm";
@@ -559,4 +569,19 @@ public sealed class RouteLeg
 
     public RouteLeg(int number, string from, string to, double distance)
         => (Number, From, To, Distance) = (number, from, to, distance);
+}
+
+public sealed class RouteStationStep
+{
+    public int Number { get; }
+    public string Name { get; }
+    public string ChineseName { get; }
+    public string Role { get; }
+    public double? DistanceToNext { get; }
+    public bool HasNext => DistanceToNext.HasValue;
+    public string DistanceText => DistanceToNext.HasValue ? $"{DistanceToNext.Value:0.##} Gm" : string.Empty;
+    public string KmText => DistanceToNext.HasValue ? $"约 {DistanceToNext.Value * 100:0.#} 万公里" : string.Empty;
+
+    public RouteStationStep(int number, string name, string chineseName, string role, double? distanceToNext)
+        => (Number, Name, ChineseName, Role, DistanceToNext) = (number, name, chineseName, role, distanceToNext);
 }

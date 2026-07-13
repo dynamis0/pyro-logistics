@@ -299,30 +299,60 @@
                                 <TextBlock Text="推荐路线" Style="{StaticResource SectionTitle}"/>
                                 <TextBlock DockPanel.Dock="Right" Text="{Binding RouteStatus}" Foreground="{StaticResource MutedBrush}" FontSize="12" VerticalAlignment="Center"/>
                             </DockPanel>
-                            <Border Background="#0D151C" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,12">
-                                <TextBlock Text="{Binding RouteSummary}" TextWrapping="Wrap" Foreground="{StaticResource AccentBrush}" FontWeight="SemiBold"/>
+                            <Border Background="#0B141B" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,16">
+                                <TextBlock Text="{Binding RouteSummary}" TextWrapping="Wrap" Foreground="{StaticResource AccentBrush}" FontWeight="SemiBold" FontSize="14" LineHeight="24"/>
                             </Border>
-                            <ItemsControl ItemsSource="{Binding RouteLegs}">
+                            <ItemsControl ItemsSource="{Binding RouteStops}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Grid Margin="0,0,0,9">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="34"/>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                            </Grid.ColumnDefinitions>
-                                            <Border Width="28" Height="28" CornerRadius="14" Background="{StaticResource AccentDarkBrush}" VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding Number}" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Bold" FontSize="12"/>
-                                            </Border>
-                                            <StackPanel Grid.Column="1" Margin="4,0,12,0">
-                                                <TextBlock Text="{Binding RouteText, Mode=OneWay}" FontWeight="SemiBold"/>
-                                                <TextBlock Text="量子航行规划距离" Style="{StaticResource MutedText}" Margin="0,3,0,0"/>
-                                            </StackPanel>
-                                            <StackPanel Grid.Column="2" HorizontalAlignment="Right">
-                                                <TextBlock Text="{Binding DistanceText}" FontWeight="Bold" HorizontalAlignment="Right"/>
-                                                <TextBlock Text="{Binding KmText}" Style="{StaticResource MutedText}" HorizontalAlignment="Right" Margin="0,3,0,0"/>
-                                            </StackPanel>
-                                        </Grid>
+                                        <StackPanel>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="46"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Border x:Name="RouteNode" Width="34" Height="34" CornerRadius="17" Background="{StaticResource AccentDarkBrush}" BorderBrush="#246963" BorderThickness="1" VerticalAlignment="Center" HorizontalAlignment="Left">
+                                                    <TextBlock Text="{Binding Number}" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Bold" FontSize="13"/>
+                                                </Border>
+                                                <WrapPanel Grid.Column="1" VerticalAlignment="Center" Margin="2,0,12,0">
+                                                    <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                                    <Border Background="#17232D" CornerRadius="5" Padding="8,3" Margin="9,0,0,0" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding ChineseName}" Foreground="#8FAFC3" FontSize="12"/>
+                                                    </Border>
+                                                </WrapPanel>
+                                                <Border x:Name="RoleBadge" Grid.Column="2" Background="#0D2223" CornerRadius="9" Padding="8,3" VerticalAlignment="Center">
+                                                    <TextBlock x:Name="RoleText" Text="{Binding Role}" Foreground="#75DCD3" FontSize="10" FontWeight="SemiBold"/>
+                                                </Border>
+                                            </Grid>
+                                            <Grid x:Name="RouteConnector" Height="46">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="46"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Path Grid.Column="0" Data="M 7,0 L 11,0 L 11,25 L 18,25 L 9,36 L 0,25 L 7,25 Z" Fill="#55A9E2" Stretch="Uniform" Width="18" Height="36" HorizontalAlignment="Left" Margin="8,4,0,0"/>
+                                                <Border Grid.Column="1" Background="#0D151C" BorderBrush="#1D2A34" BorderThickness="1" CornerRadius="7" Padding="10,5" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="2,0,0,0">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="{Binding DistanceText}" FontWeight="Bold" FontSize="13"/>
+                                                        <TextBlock Text="{Binding KmText}" Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="10,1,0,0"/>
+                                                    </StackPanel>
+                                                </Border>
+                                            </Grid>
+                                        </StackPanel>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding HasNext}" Value="False">
+                                                <Setter TargetName="RouteConnector" Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Role}" Value="终点">
+                                                <Setter TargetName="RouteNode" Property="Background" Value="#17344B"/>
+                                                <Setter TargetName="RouteNode" Property="BorderBrush" Value="#55A9E2"/>
+                                                <Setter TargetName="RoleBadge" Property="Background" Value="#142A3B"/>
+                                                <Setter TargetName="RoleText" Property="Foreground" Value="#83C7F2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Role}" Value="起终点">
+                                                <Setter TargetName="RoleText" Property="Text" Value="起点 / 终点"/>
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
