@@ -137,7 +137,7 @@
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                     <Border Background="#19241F" CornerRadius="12" Padding="10,5" Margin="0,0,10,0">
-                        <TextBlock Text="● 4.8 LIVE 数据" Foreground="#7DE1A6" FontSize="12"/>
+                        <TextBlock Text="● 4.8.3 数据" Foreground="#7DE1A6" FontSize="12"/>
                     </Border>
                     <Border Background="{StaticResource Panel2Brush}" CornerRadius="12" Padding="10,5">
                         <TextBlock Text="派罗星系" Foreground="{StaticResource MutedBrush}" FontSize="12"/>
@@ -172,12 +172,12 @@
                                 <TextBlock Text="{Binding SelectedStopCount, StringFormat={}{0} 已选}" Foreground="{StaticResource AccentBrush}" FontSize="12"/>
                             </Border>
                         </DockPanel>
-                        <TextBlock Text="点击整张卡片选择或取消途经站" Style="{StaticResource MutedText}" Margin="0,6,0,0"/>
+                        <TextBlock Text="点击卡片选择任务站；标签显示外部货运电梯状态" Style="{StaticResource MutedText}" Margin="0,6,0,0" TextWrapping="Wrap"/>
                     </StackPanel>
                     <TextBox Grid.Row="1" x:Name="SearchBox" Margin="18,0,18,10" TextChanged="SearchBox_TextChanged" ToolTip="按名称或位置搜索"/>
                     <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="18,0,18,10">
                         <Button Content="全选" Click="SelectAll_Click" Margin="0,0,8,0"/>
-                        <Button Content="仅常用站" Click="SelectCommon_Click" Margin="0,0,8,0"/>
+                        <Button Content="仅有外部货梯" Click="SelectLoadingDock_Click" Margin="0,0,8,0"/>
                         <Button Content="清空" Click="ClearSelection_Click"/>
                     </StackPanel>
                     <ListBox Grid.Row="3" ItemsSource="{Binding StationView}" Background="Transparent" BorderThickness="0" Padding="10,0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
@@ -192,7 +192,7 @@
                         </ListBox.ItemContainerStyle>
                         <ListBox.ItemTemplate>
                             <DataTemplate>
-                                <ToggleButton IsChecked="{Binding IsSelected, Mode=TwoWay}" Style="{StaticResource StationToggle}" ToolTip="点击选择或取消">
+                                <ToggleButton IsChecked="{Binding IsSelected, Mode=TwoWay}" Style="{StaticResource StationToggle}" ToolTip="点击选择或取消；右侧为 UEX Loading Dock 状态">
                                     <Border x:Name="StationCard" Background="{StaticResource Panel2Brush}" CornerRadius="8" Padding="12,10" BorderBrush="{StaticResource LineBrush}" BorderThickness="1">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
@@ -210,6 +210,10 @@
                                     </Border>
                                 </ToggleButton>
                                 <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding HasLoadingDock}" Value="True">
+                                        <Setter TargetName="StationTagBadge" Property="Background" Value="#12372E"/>
+                                        <Setter TargetName="StationTag" Property="Foreground" Value="#7DE1A6"/>
+                                    </DataTrigger>
                                     <DataTrigger Binding="{Binding IsSelected}" Value="True">
                                         <Setter TargetName="StationCard" Property="Background" Value="#164A47"/>
                                         <Setter TargetName="StationCard" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
@@ -224,7 +228,7 @@
                         </ListBox.ItemTemplate>
                     </ListBox>
                     <Border Grid.Row="4" Background="#0D151C" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0" Padding="16,12" CornerRadius="0,0,12,12">
-                        <TextBlock Text="含 13 个常用站与 3 个特殊站" Style="{StaticResource MutedText}" TextWrapping="Wrap"/>
+                        <TextBlock Text="13 个主要空间站 · 6 个有外部货运电梯" Style="{StaticResource MutedText}" TextWrapping="Wrap"/>
                     </Border>
                 </Grid>
             </Border>
@@ -235,7 +239,7 @@
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
                             <TextBlock Text="起点与终点" Style="{StaticResource SectionTitle}"/>
-                            <TextBlock Text="起终点会自动从途经站中去重；两者相同即规划闭环" Style="{StaticResource MutedText}" Margin="0,5,0,14"/>
+                            <TextBlock Text="起点或终点可设为“无”，由系统从已选任务站中自动决定最短首站或末站" Style="{StaticResource MutedText}" Margin="0,5,0,14" TextWrapping="Wrap"/>
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
@@ -243,13 +247,13 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel>
-                                    <TextBlock Text="起始点" Style="{StaticResource MutedText}" Margin="0,0,0,6"/>
-                                    <ComboBox ItemsSource="{Binding Stations}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedStart, Mode=TwoWay}"/>
+                                    <TextBlock Text="起始点（可选）" Style="{StaticResource MutedText}" Margin="0,0,0,6"/>
+                                    <ComboBox ItemsSource="{Binding StartOptions}" DisplayMemberPath="DisplayName" SelectedItem="{Binding SelectedStartOption, Mode=TwoWay}"/>
                                 </StackPanel>
                                 <TextBlock Grid.Column="1" Text="→" Foreground="{StaticResource AccentBrush}" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,8"/>
                                 <StackPanel Grid.Column="2">
-                                    <TextBlock Text="终点" Style="{StaticResource MutedText}" Margin="0,0,0,6"/>
-                                    <ComboBox ItemsSource="{Binding Stations}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedEnd, Mode=TwoWay}"/>
+                                    <TextBlock Text="终点（可选）" Style="{StaticResource MutedText}" Margin="0,0,0,6"/>
+                                    <ComboBox ItemsSource="{Binding EndOptions}" DisplayMemberPath="DisplayName" SelectedItem="{Binding SelectedEndOption, Mode=TwoWay}"/>
                                 </StackPanel>
                             </Grid>
                             <Grid Margin="0,16,0,0">
@@ -343,7 +347,7 @@
                                             <DataTrigger Binding="{Binding HasNext}" Value="False">
                                                 <Setter TargetName="RouteConnector" Property="Visibility" Value="Collapsed"/>
                                             </DataTrigger>
-                                            <DataTrigger Binding="{Binding Role}" Value="终点">
+                                            <DataTrigger Binding="{Binding IsLast}" Value="True">
                                                 <Setter TargetName="RouteNode" Property="Background" Value="#17344B"/>
                                                 <Setter TargetName="RouteNode" Property="BorderBrush" Value="#55A9E2"/>
                                                 <Setter TargetName="RoleBadge" Property="Background" Value="#142A3B"/>
@@ -356,7 +360,7 @@
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
-                            <TextBlock Text="距离为基于 4.8 LIVE 轨道/站点数据的近似值；游戏内星图与服务器状态可能造成差异。" Foreground="{StaticResource WarningBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                            <TextBlock Text="距离为基于 4.8.3 轨道/站点数据的近似值；游戏内星图与服务器状态可能造成差异。" Foreground="{StaticResource WarningBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,8,0,0"/>
                         </StackPanel>
                     </Border>
                 </StackPanel>

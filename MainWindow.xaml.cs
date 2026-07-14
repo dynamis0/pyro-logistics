@@ -12,8 +12,8 @@ namespace PyroLogistics;
 public partial class MainWindow : Window, INotifyPropertyChanged
 {
     private readonly Dictionary<(string, string), double> _distances = new();
-    private StationItem? _selectedStart;
-    private StationItem? _selectedEnd;
+    private EndpointOption? _selectedStartOption;
+    private EndpointOption? _selectedEndOption;
     private string _routeStatus = "等待规划";
     private string _routeSummary = "选择途经站，然后点击“规划最短路线”";
     private string _totalDistanceText = "—";
@@ -21,21 +21,23 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     private int _cargoSequence = 2;
 
     public ObservableCollection<StationItem> Stations { get; } = new();
+    public ObservableCollection<EndpointOption> StartOptions { get; } = new();
+    public ObservableCollection<EndpointOption> EndOptions { get; } = new();
     public ObservableCollection<RouteLeg> RouteLegs { get; } = new();
     public ObservableCollection<RouteStationStep> RouteStops { get; } = new();
     public ObservableCollection<CargoItem> CargoItems { get; } = new();
     public ICollectionView StationView { get; private set; } = null!;
 
-    public StationItem? SelectedStart
+    public EndpointOption? SelectedStartOption
     {
-        get => _selectedStart;
-        set => SetField(ref _selectedStart, value);
+        get => _selectedStartOption;
+        set => SetField(ref _selectedStartOption, value);
     }
 
-    public StationItem? SelectedEnd
+    public EndpointOption? SelectedEndOption
     {
-        get => _selectedEnd;
-        set => SetField(ref _selectedEnd, value);
+        get => _selectedEndOption;
+        set => SetField(ref _selectedEndOption, value);
     }
 
     public int SelectedStopCount => Stations.Count(s => s.IsSelected);
@@ -84,13 +86,14 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     {
         InitializeComponent();
         LoadStations();
+        LoadEndpointOptions();
         LoadDistances();
 
         StationView = CollectionViewSource.GetDefaultView(Stations);
         StationView.Filter = FilterStation;
 
-        SelectedStart = Stations.First(s => s.Name == "Stanton Gateway");
-        SelectedEnd = Stations.First(s => s.Name == "Ruin Station");
+        SelectedStartOption = StartOptions.First(o => o.Station?.Name == "Stanton Gateway");
+        SelectedEndOption = EndOptions.First(o => o.Station?.Name == "Ruin Station");
 
         AddCargoItem("任务 1", "0");
         DataContext = this;
@@ -99,29 +102,37 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
     private void LoadStations()
     {
-        AddStation("Checkmate Station", "死局空间站", "常用", true);
-        AddStation("Orbituary", "轨道讣闻站", "常用", true);
-        AddStation("Patch City", "补丁城空间站", "常用", true);
-        AddStation("Starlight Service Station", "星光服务站", "常用", true);
-        AddStation("Gaslight", "煤气灯空间站", "常用", true);
-        AddStation("Rod's Fuel 'N Supplies", "路德补给站", "常用", true);
-        AddStation("Rat's Nest", "鼠巢空间站", "常用", true);
-        AddStation("Endgame", "终局空间站", "常用", true);
-        AddStation("Dudley & Daughters", "达德利父女空间站", "常用", true);
-        AddStation("Megumi Refueling", "恩惠加油站", "常用", true);
-        AddStation("Ruin Station", "废墟空间站", "主站", true);
-        AddStation("Stanton Gateway", "斯坦顿门户空间站", "门户", true);
-        AddStation("Nyx Gateway", "尼克斯门户空间站", "门户", true);
-        AddStation("PYAM-SUPVISR-3-4", "焰联 监管控制站 3-4", "特殊", false);
-        AddStation("PYAM-SUPVISR-3-5", "焰联 监管控制站 3-5", "特殊", false);
-        AddStation("PYAM-EXHANG-0-1", "焰联 行政机库 0-1", "特殊", false);
+        AddStation("Checkmate Station", "死局空间站", true);
+        AddStation("Orbituary", "轨道讣闻站", true);
+        AddStation("Patch City", "补丁城空间站", false);
+        AddStation("Starlight Service Station", "星光服务站", false);
+        AddStation("Gaslight", "煤气灯空间站", true);
+        AddStation("Rod's Fuel 'N Supplies", "路德补给站", false);
+        AddStation("Rat's Nest", "鼠巢空间站", false);
+        AddStation("Endgame", "终局空间站", false);
+        AddStation("Dudley & Daughters", "达德利父女空间站", false);
+        AddStation("Megumi Refueling", "恩惠加油站", true);
+        AddStation("Ruin Station", "废墟空间站", true);
+        AddStation("Stanton Gateway", "斯坦顿门户空间站", true);
+        AddStation("Nyx Gateway", "尼克斯门户空间站", false);
     }
 
-    private void AddStation(string name, string location, string tag, bool common)
+    private void AddStation(string name, string location, bool hasLoadingDock)
     {
-        var station = new StationItem(name, location, tag, common);
+        var station = new StationItem(name, location, hasLoadingDock);
         station.PropertyChanged += Station_PropertyChanged;
         Stations.Add(station);
+    }
+
+    private void LoadEndpointOptions()
+    {
+        StartOptions.Add(new EndpointOption("无起始点", null));
+        EndOptions.Add(new EndpointOption("无终点", null));
+        foreach (var station in Stations)
+        {
+            StartOptions.Add(new EndpointOption(station.Name, station));
+            EndOptions.Add(new EndpointOption(station.Name, station));
+        }
     }
 
     private void LoadDistances()
@@ -138,9 +149,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         AddDistance("Checkmate Station", "Ruin Station", 77);
         AddDistance("Checkmate Station", "Stanton Gateway", 48);
         AddDistance("Checkmate Station", "Nyx Gateway", 58);
-        AddDistance("Checkmate Station", "PYAM-SUPVISR-3-4", 27);
-        AddDistance("Checkmate Station", "PYAM-SUPVISR-3-5", 14);
-        AddDistance("Checkmate Station", "PYAM-EXHANG-0-1", 11);
 
         AddDistance("Orbituary", "Patch City", 35);
         AddDistance("Orbituary", "Gaslight", 56);
@@ -153,9 +161,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         AddDistance("Orbituary", "Ruin Station", 52);
         AddDistance("Orbituary", "Stanton Gateway", 60);
         AddDistance("Orbituary", "Nyx Gateway", 48);
-        AddDistance("Orbituary", "PYAM-SUPVISR-3-4", 18);
-        AddDistance("Orbituary", "PYAM-SUPVISR-3-5", 29);
-        AddDistance("Orbituary", "PYAM-EXHANG-0-1", 18);
 
         AddDistance("Patch City", "Gaslight", 41);
         AddDistance("Patch City", "Rat's Nest", 57);
@@ -167,9 +172,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         AddDistance("Patch City", "Ruin Station", 86);
         AddDistance("Patch City", "Stanton Gateway", 55);
         AddDistance("Patch City", "Nyx Gateway", 56);
-        AddDistance("Patch City", "PYAM-SUPVISR-3-4", 29);
-        AddDistance("Patch City", "PYAM-SUPVISR-3-5", 23);
-        AddDistance("Patch City", "PYAM-EXHANG-0-1", 18);
 
         AddDistance("Gaslight", "Rat's Nest", 55);
         AddDistance("Gaslight", "Endgame", 57);
@@ -181,9 +183,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         AddDistance("Gaslight", "Ruin Station", 105.09);
         AddDistance("Gaslight", "Stanton Gateway", 96);
         AddDistance("Gaslight", "Nyx Gateway", 33);
-        AddDistance("Gaslight", "PYAM-SUPVISR-3-4", 38);
-        AddDistance("Gaslight", "PYAM-SUPVISR-3-5", 62);
-        AddDistance("Gaslight", "PYAM-EXHANG-0-1", 47);
 
         AddDistance("Rat's Nest", "Endgame", 101);
         AddDistance("Rat's Nest", "Megumi Refueling", 99);
@@ -193,9 +192,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         AddDistance("Rat's Nest", "Ruin Station", 56);
         AddDistance("Rat's Nest", "Stanton Gateway", 90);
         AddDistance("Rat's Nest", "Nyx Gateway", 30);
-        AddDistance("Rat's Nest", "PYAM-SUPVISR-3-4", 28);
-        AddDistance("Rat's Nest", "PYAM-SUPVISR-3-5", 58);
-        AddDistance("Rat's Nest", "PYAM-EXHANG-0-1", 43);
 
         AddDistance("Endgame", "Megumi Refueling", 108);
         AddDistance("Endgame", "Starlight Service Station", 84);
@@ -204,9 +200,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         AddDistance("Endgame", "Ruin Station", 136);
         AddDistance("Endgame", "Stanton Gateway", 87);
         AddDistance("Endgame", "Nyx Gateway", 88);
-        AddDistance("Endgame", "PYAM-SUPVISR-3-4", 75);
-        AddDistance("Endgame", "PYAM-SUPVISR-3-5", 69);
-        AddDistance("Endgame", "PYAM-EXHANG-0-1", 68);
 
         AddDistance("Megumi Refueling", "Starlight Service Station", 70);
         AddDistance("Megumi Refueling", "Rod's Fuel 'N Supplies", 74);
@@ -214,52 +207,26 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         AddDistance("Megumi Refueling", "Ruin Station", 78);
         AddDistance("Megumi Refueling", "Stanton Gateway", 22);
         AddDistance("Megumi Refueling", "Nyx Gateway", 117);
-        AddDistance("Megumi Refueling", "PYAM-SUPVISR-3-4", 84);
-        AddDistance("Megumi Refueling", "PYAM-SUPVISR-3-5", 52);
-        AddDistance("Megumi Refueling", "PYAM-EXHANG-0-1", 68);
 
         AddDistance("Starlight Service Station", "Rod's Fuel 'N Supplies", 59);
         AddDistance("Starlight Service Station", "Dudley & Daughters", 59);
         AddDistance("Starlight Service Station", "Ruin Station", 54);
         AddDistance("Starlight Service Station", "Stanton Gateway", 59);
         AddDistance("Starlight Service Station", "Nyx Gateway", 47);
-        AddDistance("Starlight Service Station", "PYAM-SUPVISR-3-4", 17);
-        AddDistance("Starlight Service Station", "PYAM-SUPVISR-3-5", 28);
-        AddDistance("Starlight Service Station", "PYAM-EXHANG-0-1", 16);
 
         AddDistance("Rod's Fuel 'N Supplies", "Dudley & Daughters", 105);
         AddDistance("Rod's Fuel 'N Supplies", "Ruin Station", 108);
         AddDistance("Rod's Fuel 'N Supplies", "Stanton Gateway", 52);
         AddDistance("Rod's Fuel 'N Supplies", "Nyx Gateway", 81);
-        AddDistance("Rod's Fuel 'N Supplies", "PYAM-SUPVISR-3-4", 56);
-        AddDistance("Rod's Fuel 'N Supplies", "PYAM-SUPVISR-3-5", 37);
-        AddDistance("Rod's Fuel 'N Supplies", "PYAM-EXHANG-0-1", 43);
 
         AddDistance("Dudley & Daughters", "Ruin Station", 78);
         AddDistance("Dudley & Daughters", "Stanton Gateway", 119);
         AddDistance("Dudley & Daughters", "Nyx Gateway", 28);
-        AddDistance("Dudley & Daughters", "PYAM-SUPVISR-3-4", 51);
-        AddDistance("Dudley & Daughters", "PYAM-SUPVISR-3-5", 85);
-        AddDistance("Dudley & Daughters", "PYAM-EXHANG-0-1", 68);
 
         AddDistance("Ruin Station", "Stanton Gateway", 83);
         AddDistance("Ruin Station", "Nyx Gateway", 86);
-        AddDistance("Ruin Station", "PYAM-SUPVISR-3-4", 68);
-        AddDistance("Ruin Station", "PYAM-SUPVISR-3-5", 71);
-        AddDistance("Ruin Station", "PYAM-EXHANG-0-1", 68);
 
         AddDistance("Stanton Gateway", "Nyx Gateway", 103);
-        AddDistance("Stanton Gateway", "PYAM-SUPVISR-3-4", 70);
-        AddDistance("Stanton Gateway", "PYAM-SUPVISR-3-5", 35);
-        AddDistance("Stanton Gateway", "PYAM-EXHANG-0-1", 53);
-
-        AddDistance("Nyx Gateway", "PYAM-SUPVISR-3-4", 33);
-        AddDistance("Nyx Gateway", "PYAM-SUPVISR-3-5", 68);
-        AddDistance("Nyx Gateway", "PYAM-EXHANG-0-1", 50);
-
-        AddDistance("PYAM-SUPVISR-3-4", "PYAM-SUPVISR-3-5", 35);
-        AddDistance("PYAM-SUPVISR-3-4", "PYAM-EXHANG-0-1", 18);
-        AddDistance("PYAM-SUPVISR-3-5", "PYAM-EXHANG-0-1", 18);
     }
 
     private void AddDistance(string a, string b, double distance)
@@ -276,14 +243,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
     private void PlanCurrentRoute()
     {
-        if (SelectedStart is null || SelectedEnd is null)
-        {
-            MessageBox.Show("请选择起点和终点。", "缺少位置", MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
-        }
-
-        var start = SelectedStart.Name;
-        var end = SelectedEnd.Name;
+        var start = SelectedStartOption?.Station?.Name;
+        var end = SelectedEndOption?.Station?.Name;
         var stops = Stations
             .Where(s => s.IsSelected && s.Name != start && s.Name != end)
             .Select(s => s.Name)
@@ -293,6 +254,15 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         RouteLegs.Clear();
         RouteStops.Clear();
         double total = 0;
+
+        if (route.Count == 0)
+        {
+            TotalDistanceText = "0 Gm";
+            RouteStatus = "等待选择任务站";
+            RouteSummary = "起点和终点均为“无”时，请至少选择一个任务站";
+            OnPropertyChanged(nameof(RouteLegCount));
+            return;
+        }
 
         for (var i = 0; i < route.Count; i++)
         {
@@ -305,8 +275,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             }
 
             var station = Stations.First(s => s.Name == route[i]);
-            var role = route.Count == 1 ? "起终点" : i == 0 ? "起点" : i == route.Count - 1 ? "终点" : "途经";
-            RouteStops.Add(new RouteStationStep(i + 1, station.Name, station.Location, role, distanceToNext));
+            var role = GetRouteRole(i, route.Count, start, end);
+            RouteStops.Add(new RouteStationStep(i + 1, station.Name, station.Location, role, distanceToNext, i == route.Count - 1));
         }
 
         TotalDistanceText = RouteLegs.Count == 0 ? "0 Gm" : $"{total:0.##} Gm";
@@ -315,10 +285,30 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         OnPropertyChanged(nameof(RouteLegCount));
     }
 
-    private List<string> OptimizeRoute(string start, string end, IReadOnlyList<string> stops)
+    private static string GetRouteRole(int index, int routeCount, string? start, string? end)
+    {
+        if (routeCount == 1)
+        {
+            if (start is not null && end is not null) return "起终点";
+            if (start is not null) return "起点";
+            if (end is not null) return "终点";
+            return "任务站";
+        }
+
+        if (index == 0) return start is null ? "自动首站" : "起点";
+        if (index == routeCount - 1) return end is null ? "自动末站" : "终点";
+        return "途经";
+    }
+
+    private List<string> OptimizeRoute(string? start, string? end, IReadOnlyList<string> stops)
     {
         if (stops.Count == 0)
-            return start == end ? new List<string> { start } : new List<string> { start, end };
+        {
+            if (start is null && end is null) return new List<string>();
+            if (start is null) return new List<string> { end! };
+            if (end is null || start == end) return new List<string> { start };
+            return new List<string> { start, end };
+        }
 
         var count = stops.Count;
         var stateCount = 1 << count;
@@ -333,7 +323,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         }
 
         for (var i = 0; i < count; i++)
-            dp[1 << i, i] = GetDistance(start, stops[i]);
+            dp[1 << i, i] = start is null ? 0 : GetDistance(start, stops[i]);
 
         for (var mask = 1; mask < stateCount; mask++)
         {
@@ -361,7 +351,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         var bestDistance = double.PositiveInfinity;
         for (var last = 0; last < count; last++)
         {
-            var candidate = dp[fullMask, last] + GetDistance(stops[last], end);
+            var candidate = dp[fullMask, last] + (end is null ? 0 : GetDistance(stops[last], end));
             if (candidate < bestDistance)
             {
                 bestDistance = candidate;
@@ -381,9 +371,10 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         }
         reversed.Reverse();
 
-        var result = new List<string> { start };
+        var result = new List<string>();
+        if (start is not null) result.Add(start);
         result.AddRange(reversed.Select(index => stops[index]));
-        result.Add(end);
+        if (end is not null) result.Add(end);
         return result;
     }
 
@@ -411,9 +402,9 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         foreach (var station in Stations) station.IsSelected = true;
     }
 
-    private void SelectCommon_Click(object sender, RoutedEventArgs e)
+    private void SelectLoadingDock_Click(object sender, RoutedEventArgs e)
     {
-        foreach (var station in Stations) station.IsSelected = station.IsCommon;
+        foreach (var station in Stations) station.IsSelected = station.HasLoadingDock;
     }
 
     private void ClearSelection_Click(object sender, RoutedEventArgs e)
@@ -425,12 +416,15 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
     private void SwapEndpoints_Click(object sender, RoutedEventArgs e)
     {
-        (SelectedStart, SelectedEnd) = (SelectedEnd, SelectedStart);
+        var startStation = SelectedStartOption?.Station;
+        var endStation = SelectedEndOption?.Station;
+        SelectedStartOption = StartOptions.First(o => o.Station == endStation);
+        SelectedEndOption = EndOptions.First(o => o.Station == startStation);
     }
 
     private void CopyRoute_Click(object sender, RoutedEventArgs e)
     {
-        if (RouteLegs.Count == 0)
+        if (RouteStops.Count == 0)
         {
             MessageBox.Show("当前没有可复制的航段。", "复制路线", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
@@ -438,8 +432,11 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
         var builder = new StringBuilder();
         builder.AppendLine("派罗物流路线");
-        foreach (var leg in RouteLegs)
-            builder.AppendLine($"{leg.Number}. {leg.From} → {leg.To}  {leg.DistanceText}");
+        if (RouteLegs.Count == 0)
+            builder.AppendLine($"1. {RouteStops[0].Name}");
+        else
+            foreach (var leg in RouteLegs)
+                builder.AppendLine($"{leg.Number}. {leg.From} → {leg.To}  {leg.DistanceText}");
         builder.AppendLine($"总距离：{TotalDistanceText}");
         Clipboard.SetText(builder.ToString());
         RouteStatus = "路线已复制";
@@ -502,13 +499,22 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     }
 }
 
+public sealed class EndpointOption
+{
+    public string DisplayName { get; }
+    public StationItem? Station { get; }
+
+    public EndpointOption(string displayName, StationItem? station)
+        => (DisplayName, Station) = (displayName, station);
+}
+
 public sealed class StationItem : INotifyPropertyChanged
 {
     private bool _isSelected;
     public string Name { get; }
     public string Location { get; }
     public string Tag { get; }
-    public bool IsCommon { get; }
+    public bool HasLoadingDock { get; }
     public bool IsSelected
     {
         get => _isSelected;
@@ -520,8 +526,9 @@ public sealed class StationItem : INotifyPropertyChanged
         }
     }
 
-    public StationItem(string name, string location, string tag, bool common)
-        => (Name, Location, Tag, IsCommon) = (name, location, tag, common);
+    public StationItem(string name, string location, bool hasLoadingDock)
+        => (Name, Location, Tag, HasLoadingDock) = (name, location,
+            hasLoadingDock ? "有外部货梯" : "无外部货梯", hasLoadingDock);
 
     public event PropertyChangedEventHandler? PropertyChanged;
 }
@@ -578,10 +585,11 @@ public sealed class RouteStationStep
     public string ChineseName { get; }
     public string Role { get; }
     public double? DistanceToNext { get; }
+    public bool IsLast { get; }
     public bool HasNext => DistanceToNext.HasValue;
     public string DistanceText => DistanceToNext.HasValue ? $"{DistanceToNext.Value:0.##} Gm" : string.Empty;
     public string KmText => DistanceToNext.HasValue ? $"约 {DistanceToNext.Value * 100:0.#} 万公里" : string.Empty;
 
-    public RouteStationStep(int number, string name, string chineseName, string role, double? distanceToNext)
-        => (Number, Name, ChineseName, Role, DistanceToNext) = (number, name, chineseName, role, distanceToNext);
+    public RouteStationStep(int number, string name, string chineseName, string role, double? distanceToNext, bool isLast)
+        => (Number, Name, ChineseName, Role, DistanceToNext, IsLast) = (number, name, chineseName, role, distanceToNext, isLast);
 }
