@@ -7,8 +7,12 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>PyroLogistics</AssemblyName>
     <RootNamespace>PyroLogistics</RootNamespace>
-    <Version>1.0.0</Version>
+    <ApplicationIcon>Assets\pyro-logistics.ico</ApplicationIcon>
+    <Version>1.0.6</Version>
     <Authors>Pyro Logistics</Authors>
     <Product>派罗物流路线规划器</Product>
   </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Assets\pyro-logistics.ico" />
+  </ItemGroup>
 </Project>

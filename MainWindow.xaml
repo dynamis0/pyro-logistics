@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="派罗物流路线规划器"
         Width="1440" Height="900" MinWidth="1120" MinHeight="720"
+        Icon="Assets/pyro-logistics.ico"
         WindowStartupLocation="CenterScreen"
         Background="#090D12" Foreground="#EDF4F7"
         FontFamily="Segoe UI, Microsoft YaHei UI"
@@ -70,6 +71,31 @@
             <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
             <Setter Property="FontWeight" Value="Bold"/>
         </Style>
+        <Style x:Key="StationToggle" TargetType="ToggleButton">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border Background="{TemplateBinding Background}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Opacity" Value="0.88"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Opacity" Value="0.72"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <Style TargetType="CheckBox">
             <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
             <Setter Property="FontSize" Value="14"/>
@@ -111,7 +137,7 @@
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                     <Border Background="#19241F" CornerRadius="12" Padding="10,5" Margin="0,0,10,0">
-                        <TextBlock Text="● 4.8 LIVE 数据" Foreground="#7DE1A6" FontSize="12"/>
+                        <TextBlock Text="● 4.8.3 数据" Foreground="#7DE1A6" FontSize="12"/>
                     </Border>
                     <Border Background="{StaticResource Panel2Brush}" CornerRadius="12" Padding="10,5">
                         <TextBlock Text="派罗星系" Foreground="{StaticResource MutedBrush}" FontSize="12"/>
@@ -146,12 +172,12 @@
                                 <TextBlock Text="{Binding SelectedStopCount, StringFormat={}{0} 已选}" Foreground="{StaticResource AccentBrush}" FontSize="12"/>
                             </Border>
                         </DockPanel>
-                        <TextBlock Text="勾选这趟任务需要到达的空间站" Style="{StaticResource MutedText}" Margin="0,6,0,0"/>
+                        <TextBlock Text="点击卡片选择任务站；标签显示外部货运电梯状态" Style="{StaticResource MutedText}" Margin="0,6,0,0" TextWrapping="Wrap"/>
                     </StackPanel>
                     <TextBox Grid.Row="1" x:Name="SearchBox" Margin="18,0,18,10" TextChanged="SearchBox_TextChanged" ToolTip="按名称或位置搜索"/>
                     <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="18,0,18,10">
                         <Button Content="全选" Click="SelectAll_Click" Margin="0,0,8,0"/>
-                        <Button Content="仅常用站" Click="SelectCommon_Click" Margin="0,0,8,0"/>
+                        <Button Content="仅有外部货梯" Click="SelectLoadingDock_Click" Margin="0,0,8,0"/>
                         <Button Content="清空" Click="ClearSelection_Click"/>
                     </StackPanel>
                     <ListBox Grid.Row="3" ItemsSource="{Binding StationView}" Background="Transparent" BorderThickness="0" Padding="10,0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
@@ -166,28 +192,43 @@
                         </ListBox.ItemContainerStyle>
                         <ListBox.ItemTemplate>
                             <DataTemplate>
-                                <Border Background="{StaticResource Panel2Brush}" CornerRadius="8" Padding="10,9" BorderBrush="{StaticResource LineBrush}" BorderThickness="1">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="24"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}"/>
-                                        <StackPanel Grid.Column="1">
-                                            <TextBlock Text="{Binding Name}" Foreground="{StaticResource TextBrush}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                                            <TextBlock Text="{Binding Location}" Style="{StaticResource MutedText}" Margin="0,3,0,0"/>
-                                        </StackPanel>
-                                        <Border Grid.Column="2" Background="#0C1218" CornerRadius="8" Padding="6,3" VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding Tag}" Foreground="{StaticResource MutedBrush}" FontSize="10"/>
-                                        </Border>
-                                    </Grid>
-                                </Border>
+                                <ToggleButton IsChecked="{Binding IsSelected, Mode=TwoWay}" Style="{StaticResource StationToggle}" ToolTip="点击选择或取消；右侧为 UEX Loading Dock 状态">
+                                    <Border x:Name="StationCard" Background="{StaticResource Panel2Brush}" CornerRadius="8" Padding="12,10" BorderBrush="{StaticResource LineBrush}" BorderThickness="1">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <TextBlock x:Name="StationName" Text="{Binding Name}" Foreground="{StaticResource TextBrush}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock x:Name="StationLocation" Text="{Binding Location}" Foreground="{StaticResource MutedBrush}" FontSize="12" Margin="0,3,0,0"/>
+                                            </StackPanel>
+                                            <Border x:Name="StationTagBadge" Grid.Column="1" Background="#0C1218" CornerRadius="8" Padding="6,3" VerticalAlignment="Center" Margin="10,0,0,0">
+                                                <TextBlock x:Name="StationTag" Text="{Binding Tag}" Foreground="{StaticResource MutedBrush}" FontSize="10"/>
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                </ToggleButton>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding HasLoadingDock}" Value="True">
+                                        <Setter TargetName="StationTagBadge" Property="Background" Value="#12372E"/>
+                                        <Setter TargetName="StationTag" Property="Foreground" Value="#7DE1A6"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                        <Setter TargetName="StationCard" Property="Background" Value="#164A47"/>
+                                        <Setter TargetName="StationCard" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                        <Setter TargetName="StationCard" Property="BorderThickness" Value="2"/>
+                                        <Setter TargetName="StationName" Property="Foreground" Value="#FFFFFF"/>
+                                        <Setter TargetName="StationLocation" Property="Foreground" Value="#BDF6EF"/>
+                                        <Setter TargetName="StationTagBadge" Property="Background" Value="#0B2F2D"/>
+                                        <Setter TargetName="StationTag" Property="Foreground" Value="{StaticResource AccentBrush}"/>
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
                     <Border Grid.Row="4" Background="#0D151C" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0" Padding="16,12" CornerRadius="0,0,12,12">
-                        <TextBlock Text="含 13 个常用站与 4 个特殊/小行星站" Style="{StaticResource MutedText}" TextWrapping="Wrap"/>
+                        <TextBlock Text="13 个主要空间站 · 6 个有外部货运电梯" Style="{StaticResource MutedText}" TextWrapping="Wrap"/>
                     </Border>
                 </Grid>
             </Border>
@@ -198,7 +239,7 @@
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
                             <TextBlock Text="起点与终点" Style="{StaticResource SectionTitle}"/>
-                            <TextBlock Text="起终点会自动从途经站中去重；两者相同即规划闭环" Style="{StaticResource MutedText}" Margin="0,5,0,14"/>
+                            <TextBlock Text="起点或终点可设为“无”，由系统从已选任务站中自动决定最短首站或末站" Style="{StaticResource MutedText}" Margin="0,5,0,14" TextWrapping="Wrap"/>
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
@@ -206,13 +247,13 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel>
-                                    <TextBlock Text="起始点" Style="{StaticResource MutedText}" Margin="0,0,0,6"/>
-                                    <ComboBox ItemsSource="{Binding Stations}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedStart, Mode=TwoWay}"/>
+                                    <TextBlock Text="起始点（可选）" Style="{StaticResource MutedText}" Margin="0,0,0,6"/>
+                                    <ComboBox ItemsSource="{Binding StartOptions}" DisplayMemberPath="DisplayName" SelectedItem="{Binding SelectedStartOption, Mode=TwoWay}"/>
                                 </StackPanel>
                                 <TextBlock Grid.Column="1" Text="→" Foreground="{StaticResource AccentBrush}" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,8"/>
                                 <StackPanel Grid.Column="2">
-                                    <TextBlock Text="终点" Style="{StaticResource MutedText}" Margin="0,0,0,6"/>
-                                    <ComboBox ItemsSource="{Binding Stations}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedEnd, Mode=TwoWay}"/>
+                                    <TextBlock Text="终点（可选）" Style="{StaticResource MutedText}" Margin="0,0,0,6"/>
+                                    <ComboBox ItemsSource="{Binding EndOptions}" DisplayMemberPath="DisplayName" SelectedItem="{Binding SelectedEndOption, Mode=TwoWay}"/>
                                 </StackPanel>
                             </Grid>
                             <Grid Margin="0,16,0,0">
@@ -262,34 +303,64 @@
                                 <TextBlock Text="推荐路线" Style="{StaticResource SectionTitle}"/>
                                 <TextBlock DockPanel.Dock="Right" Text="{Binding RouteStatus}" Foreground="{StaticResource MutedBrush}" FontSize="12" VerticalAlignment="Center"/>
                             </DockPanel>
-                            <Border Background="#0D151C" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,12">
-                                <TextBlock Text="{Binding RouteSummary}" TextWrapping="Wrap" Foreground="{StaticResource AccentBrush}" FontWeight="SemiBold"/>
+                            <Border Background="#0B141B" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,0,0,16">
+                                <TextBlock Text="{Binding RouteSummary}" TextWrapping="Wrap" Foreground="{StaticResource AccentBrush}" FontWeight="SemiBold" FontSize="14" LineHeight="24"/>
                             </Border>
-                            <ItemsControl ItemsSource="{Binding RouteLegs}">
+                            <ItemsControl ItemsSource="{Binding RouteStops}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Grid Margin="0,0,0,9">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="34"/>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                            </Grid.ColumnDefinitions>
-                                            <Border Width="28" Height="28" CornerRadius="14" Background="{StaticResource AccentDarkBrush}" VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding Number}" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Bold" FontSize="12"/>
-                                            </Border>
-                                            <StackPanel Grid.Column="1" Margin="4,0,12,0">
-                                                <TextBlock Text="{Binding RouteText, Mode=OneWay}" FontWeight="SemiBold"/>
-                                                <TextBlock Text="量子航行规划距离" Style="{StaticResource MutedText}" Margin="0,3,0,0"/>
-                                            </StackPanel>
-                                            <StackPanel Grid.Column="2" HorizontalAlignment="Right">
-                                                <TextBlock Text="{Binding DistanceText}" FontWeight="Bold" HorizontalAlignment="Right"/>
-                                                <TextBlock Text="{Binding KmText}" Style="{StaticResource MutedText}" HorizontalAlignment="Right" Margin="0,3,0,0"/>
-                                            </StackPanel>
-                                        </Grid>
+                                        <StackPanel>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="46"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Border x:Name="RouteNode" Width="34" Height="34" CornerRadius="17" Background="{StaticResource AccentDarkBrush}" BorderBrush="#246963" BorderThickness="1" VerticalAlignment="Center" HorizontalAlignment="Left">
+                                                    <TextBlock Text="{Binding Number}" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Bold" FontSize="13"/>
+                                                </Border>
+                                                <WrapPanel Grid.Column="1" VerticalAlignment="Center" Margin="2,0,12,0">
+                                                    <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                                    <Border Background="#17232D" CornerRadius="5" Padding="8,3" Margin="9,0,0,0" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding ChineseName}" Foreground="#8FAFC3" FontSize="12"/>
+                                                    </Border>
+                                                </WrapPanel>
+                                                <Border x:Name="RoleBadge" Grid.Column="2" Background="#0D2223" CornerRadius="9" Padding="8,3" VerticalAlignment="Center">
+                                                    <TextBlock x:Name="RoleText" Text="{Binding Role}" Foreground="#75DCD3" FontSize="10" FontWeight="SemiBold"/>
+                                                </Border>
+                                            </Grid>
+                                            <Grid x:Name="RouteConnector" Height="46">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="46"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Path Grid.Column="0" Data="M 7,0 L 11,0 L 11,25 L 18,25 L 9,36 L 0,25 L 7,25 Z" Fill="#55A9E2" Stretch="Uniform" Width="18" Height="36" HorizontalAlignment="Left" Margin="8,4,0,0"/>
+                                                <Border Grid.Column="1" Background="#0D151C" BorderBrush="#1D2A34" BorderThickness="1" CornerRadius="7" Padding="10,5" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="2,0,0,0">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="{Binding DistanceText}" FontWeight="Bold" FontSize="13"/>
+                                                        <TextBlock Text="{Binding KmText}" Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="10,1,0,0"/>
+                                                    </StackPanel>
+                                                </Border>
+                                            </Grid>
+                                        </StackPanel>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding HasNext}" Value="False">
+                                                <Setter TargetName="RouteConnector" Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding IsLast}" Value="True">
+                                                <Setter TargetName="RouteNode" Property="Background" Value="#17344B"/>
+                                                <Setter TargetName="RouteNode" Property="BorderBrush" Value="#55A9E2"/>
+                                                <Setter TargetName="RoleBadge" Property="Background" Value="#142A3B"/>
+                                                <Setter TargetName="RoleText" Property="Foreground" Value="#83C7F2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Role}" Value="起终点">
+                                                <Setter TargetName="RoleText" Property="Text" Value="起点 / 终点"/>
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
-                            <TextBlock Text="距离为基于 4.8 LIVE 轨道/站点数据的近似值；游戏内星图与服务器状态可能造成差异。" Foreground="{StaticResource WarningBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                            <TextBlock Text="距离为基于 4.8.3 轨道/站点数据的近似值；游戏内星图与服务器状态可能造成差异。" Foreground="{StaticResource WarningBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,8,0,0"/>
                         </StackPanel>
                     </Border>
                 </StackPanel>
